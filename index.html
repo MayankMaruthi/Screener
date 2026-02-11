@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>S&P 500 Screener</title>
+  <meta name="description" content="A fast, premium, static stock screener for the S&P 500." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Premium typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="bg-orb bg-orb--1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb--3" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">
+          <span class="brand__logoMark">S</span>
+        </div>
+        <div class="brand__text">
+          <div class="brand__title">S&P 500 Screener</div>
+          <div class="brand__subtitle">Premium UI • Static • GitHub Pages ready</div>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <button class="btn btn--ghost" id="btnReset" type="button">Reset</button>
+        <button class="btn" id="btnExport" type="button">Export CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main">
+    <aside class="panel">
+      <div class="panel__section">
+        <div class="panel__title">Search</div>
+        <label class="field">
+          <span class="field__label">Symbol / Name</span>
+          <div class="inputWrap">
+            <span class="icon" aria-hidden="true">⌕</span>
+            <input id="q" class="input" type="text" placeholder="AAPL, Microsoft, NVDA…" autocomplete="off" />
+          </div>
+        </label>
+      </div>
+
+      <div class="panel__section">
+        <div class="panel__title">Filters</div>
+
+        <label class="field">
+          <span class="field__label">Sector</span>
+          <select id="sector" class="select">
+            <option value="">All sectors</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Industry</span>
+          <select id="industry" class="select">
+            <option value="">All industries</option>
+          </select>
+        </label>
+
+        <div class="grid2">
+          <label class="field">
+            <span class="field__label">Min P/E</span>
+            <input id="peMin" class="input" type="number" inputmode="decimal" placeholder="-" />
+          </label>
+          <label class="field">
+            <span class="field__label">Max P/E</span>
+            <input id="peMax" class="input" type="number" inputmode="decimal" placeholder="-" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label class="field">
+            <span class="field__label">Min Market Cap (B)</span>
+            <input id="mcMin" class="input" type="number" inputmode="decimal" placeholder="-" />
+          </label>
+          <label class="field">
+            <span class="field__label">Max Debt/Equity</span>
+            <input id="deMax" class="input" type="number" inputmode="decimal" placeholder="-" />
+          </label>
+        </div>
+
+        <div class="hint">
+          Tip: Constituents load from a public dataset (with local fallback). Fundamental metrics are placeholders
+          unless you enrich the data.
+        </div>
+      </div>
+
+      <div class="panel__section">
+        <div class="panel__title">Watchlist</div>
+        <div class="hint">Click ★ to save locally (browser storage).</div>
+        <div class="watchlist" id="watchlist"></div>
+      </div>
+
+      <div class="panel__section">
+        <div class="panel__title">Data Status</div>
+        <div class="statusline">
+          <span class="dot" id="statusDot" aria-hidden="true"></span>
+          <span id="statusText">Loading…</span>
+        </div>
+        <div class="hint small" id="statusMeta"></div>
+      </div>
+
+      <div class="panel__section">
+        <div class="tinyDisclaimer">
+          Not financial advice. UI demo screener only.
+        </div>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="hero">
+        <div class="hero__left">
+          <div class="hero__kicker">S&P 500 Universe</div>
+          <div class="hero__title">Find quality companies fast.</div>
+          <div class="hero__desc">Search, filter, sort, and export. Watchlist stays in your browser.</div>
+        </div>
+        <div class="hero__right">
+          <div class="metricRow">
+            <div class="metricCard">
+              <div class="metricCard__label">Universe</div>
+              <div class="metricCard__value" id="totalCount">—</div>
+            </div>
+            <div class="metricCard">
+              <div class="metricCard__label">Matches</div>
+              <div class="metricCard__value" id="matchCount">—</div>
+            </div>
+            <div class="metricCard">
+              <div class="metricCard__label">Sort</div>
+              <div class="metricCard__value" id="sortLabel">Symbol</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tablewrap">
+        <table class="table" id="table">
+          <thead>
+            <tr>
+              <th class="col-star"></th>
+              <th data-key="symbol" class="is-sort">Symbol</th>
+              <th data-key="name" class="is-sort">Company</th>
+              <th data-key="sector" class="is-sort">Sector</th>
+              <th data-key="industry" class="is-sort">Industry</th>
+              <th data-key="marketCapB" class="is-sort num">Mkt Cap (B)</th>
+              <th data-key="pe" class="is-sort num">P/E</th>
+              <th data-key="pb" class="is-sort num">P/B</th>
+              <th data-key="dividendYield" class="is-sort num">Div %</th>
+              <th data-key="eps" class="is-sort num">EPS</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr>
+              <td colspan="10" class="loadingrow">Loading…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="footer">
+        <div>
+          Built as a static site (no backend). Works on GitHub Pages.
+        </div>
+        <div class="footer__right">
+          <a class="link" href="https://en.wikipedia.org/wiki/List_of_S%26P_500_companies" target="_blank"
+            rel="noreferrer">Reference list</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
